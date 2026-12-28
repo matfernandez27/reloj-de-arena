@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reloj de Arena — Temporizador Interactivo</title>
+  <meta
+    name="description"
+    content="Reloj de arena interactivo en la web con física realista de arena, giro de 180°, duraciones personalizables, materiales naturales y aviso sonoro."
+  />
+  <meta property="og:title" content="Reloj de Arena — Temporizador Interactivo" />
+  <meta
+    property="og:description"
+    content="Voltea el reloj, elige tu tiempo y observa caer la arena con física realista."
+  />
+  <meta property="og:type" content="website" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='14' y='6' width='36' height='6' rx='2' fill='%238a5a2b'/%3E%3Crect x='14' y='52' width='36' height='6' rx='2' fill='%238a5a2b'/%3E%3Cpath d='M18 12h28c0 12-10 18-14 20 4 2 14 8 14 20H18c0-12 10-18 14-20-4-2-14-8-14-20z' fill='%23f5e6cc' stroke='%239a6d3b' stroke-width='2.5'/%3E%3Cpath d='M23 18h18c-1 6-6 10-9 12-3-2-8-6-9-12z' fill='%23e59a24'/%3E%3Cpath d='M22 50c3-6 7-10 10-12 3 2 7 6 10 12H22z' fill='%23d97706'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1 class="brand-title">Reloj de Arena</h1>
+        <span class="brand-sub">Temporizador visual interactivo</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button
+          id="soundModeBtn"
+          type="button"
+          class="icon-btn is-active"
+          aria-label="Cambiar modo de sonido"
+          title="Sonido (M)"
+        >
+          <svg id="soundIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="soundIconOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="22" y1="9" x2="16" y2="15"></line>
+            <line x1="16" y1="9" x2="22" y2="15"></line>
+          </svg>
+          <span id="soundModeLabel" class="btn-text">Campana</span>
+        </button>
+
+        <button
+          id="themeBtn"
+          type="button"
+          class="icon-btn"
+          aria-label="Cambiar tema claro u oscuro"
+          title="Cambiar tema"
+        >
+          <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+          <svg id="themeIconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+          <span id="themeLabel" class="btn-text">Oscuro</span>
+        </button>
+
+        <button
+          id="fullscreenBtn"
+          type="button"
+          class="icon-btn"
+          aria-label="Activar o salir de pantalla completa"
+          title="Pantalla completa (P)"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <section class="instrument-col" aria-label="Reloj de arena visual">
+        <div class="canvas-stage">
+          <canvas
+            id="hourglassCanvas"
+            width="300"
+            height="382"
+            role="button"
+            tabindex="0"
+            aria-label="Reloj de arena interactivo. Haz clic o presiona Enter para voltearlo."
+            title="Haz clic para voltear el reloj"
+          ></canvas>
+        </div>
+
+        <div class="instrument-caption">
+          <p class="canvas-hint">Haz clic sobre el reloj para voltearlo 180° en cualquier momento</p>
+          <div class="material-bar" role="group" aria-label="Material de arena">
+            <span class="material-label">Arena</span>
+            <button type="button" class="swatch-btn swatch-amber" data-material="amber" aria-label="Ámbar dorado" aria-pressed="true" title="Ámbar dorado"></button>
+            <button type="button" class="swatch-btn swatch-terracotta" data-material="terracotta" aria-label="Terracota del desierto" aria-pressed="false" title="Terracota"></button>
+            <button type="button" class="swatch-btn swatch-slate" data-material="slate" aria-label="Plata volcánica" aria-pressed="false" title="Plata volcánica"></button>
+            <button type="button" class="swatch-btn swatch-jade" data-material="jade" aria-label="Jade mineral" aria-pressed="false" title="Jade mineral"></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="controls-panel" aria-label="Controles del temporizador">
+        <div class="readout-block">
+          <div class="status-row">
+            <span class="status-indicator">
+              <span id="statusDot" class="status-dot" aria-hidden="true"></span>
+              <span id="statusText">En curso</span>
+            </span>
+            <span id="sessionCounter" class="session-counter">0 vueltas completadas</span>
+          </div>
+
+          <div id="timeDisplay" class="time-display" aria-live="off">01:00</div>
+
+          <div class="progress-wrap">
+            <div class="progress-track" role="progressbar" aria-label="Arena restante" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="progressTrack">
+              <div id="progressBar" class="progress-fill"></div>
+            </div>
+            <div class="progress-meta">
+              <span id="percentText">100% restante</span>
+              <span id="elapsedText">00:00 transcurrido</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="primary-actions">
+          <button id="toggleBtn" type="button" class="btn btn-primary">
+            <svg id="toggleIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+              <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+            </svg>
+            <span id="toggleLabel">Pausar</span>
+          </button>
+
+          <button id="flipBtn" type="button" class="btn btn-secondary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+              <path d="M16 16h5v5"></path>
+            </svg>
+            <span>Voltear</span>
+          </button>
+
+          <button id="resetBtn" type="button" class="btn btn-icon-only" aria-label="Reiniciar temporizador" title="Reiniciar (R)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+          </button>
+        </div>
+
+        <hr class="divider" />
+
+        <div>
+          <h2 class="section-heading">Duración rápida</h2>
+          <div class="presets-grid" id="presetsGrid">
+            <button type="button" class="preset-btn" data-seconds="15" aria-pressed="false">15 s</button>
+            <button type="button" class="preset-btn" data-seconds="30" aria-pressed="false">30 s</button>
+            <button type="button" class="preset-btn" data-seconds="60" aria-pressed="true">1 min</button>
+            <button type="button" class="preset-btn" data-seconds="180" aria-pressed="false">3 min</button>
+            <button type="button" class="preset-btn" data-seconds="300" aria-pressed="false">5 min</button>
+            <button type="button" class="preset-btn" data-seconds="600" aria-pressed="false">10 min</button>
+            <button type="button" class="preset-btn" data-seconds="900" aria-pressed="false">15 min</button>
+            <button type="button" class="preset-btn" data-seconds="1500" aria-pressed="false">25 min</button>
+          </div>
+
+          <form id="customTimeForm" class="custom-form" novalidate>
+            <div class="input-group">
+              <label for="customMinutes">Minutos</label>
+              <input id="customMinutes" class="time-input" type="number" min="0" max="180" value="1" inputmode="numeric" />
+            </div>
+            <div class="input-group">
+              <label for="customSeconds">Segundos</label>
+              <input id="customSeconds" class="time-input" type="number" min="0" max="59" value="0" inputmode="numeric" />
+            </div>
+            <button type="submit" class="btn btn-secondary btn-apply">Aplicar</button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer-bar">
+      <div class="shortcuts" aria-label="Atajos de teclado">
+        <span class="shortcut-item"><kbd>Espacio</kbd> Pausar</span>
+        <span class="shortcut-item"><kbd>F</kbd> Voltear</span>
+        <span class="shortcut-item"><kbd>R</kbd> Reiniciar</span>
+        <span class="shortcut-item"><kbd>M</kbd> Sonido</span>
+        <span class="shortcut-item"><kbd>P</kbd> Pantalla completa</span>
+      </div>
+      <span>Reloj de Arena · Hecho para concentrarse</span>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
